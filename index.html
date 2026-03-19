@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>مخبز الحبيب النبي — كالكيوليتر العيد</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#0a3d2e 0%,#1a6b4a 100%);min-height:100vh;padding:14px;direction:rtl}
+  .header{background:linear-gradient(135deg,#0a1f17,#0a3d2e);border:2px solid #d4a017;border-radius:16px;padding:20px 16px;text-align:center;margin-bottom:14px;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+  .header h1{color:#d4a017;font-size:22px;margin-bottom:4px}
+  .header p{color:#e6f5ef;font-size:13px}
+  .header small{color:#7ab99a;font-size:11px}
+  .cat-block{background:rgba(255,255,255,0.97);border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.2)}
+  .cat-title{background:linear-gradient(90deg,#1a6b4a,#0a3d2e);color:#d4a017;font-weight:bold;font-size:15px;padding:10px 16px}
+  .item-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #e6f5ef;transition:background .2s}
+  .item-row.active{background:#e6f5ef}
+  .item-info{flex:1}
+  .item-name{font-size:13px;color:#0a1f17}
+  .item-name.bold{font-weight:bold}
+  .item-price{font-size:12px;color:#d4a017;font-weight:bold;margin-top:2px}
+  .controls{display:flex;align-items:center;gap:8px;margin:0 8px}
+  .btn-qty{width:32px;height:32px;border-radius:50%;border:2px solid #1a6b4a;font-size:18px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+  .btn-minus{background:white;color:#1a6b4a}
+  .btn-minus.active{background:#1a6b4a;color:white}
+  .btn-plus{background:#1a6b4a;color:white}
+  .qty-display{min-width:24px;text-align:center;font-weight:bold;font-size:16px;color:#999}
+  .qty-display.active{color:#0a3d2e}
+  .item-subtotal{min-width:68px;text-align:left;font-size:12px;font-weight:bold;color:#0a3d2e}
+  .summary{background:linear-gradient(135deg,#0a1f17,#0a3d2e);border:2px solid #d4a017;border-radius:16px;padding:16px;margin-bottom:12px;display:none}
+  .summary.show{display:block}
+  .summary h3{color:#d4a017;font-size:16px;margin-bottom:10px}
+  .sum-row{display:flex;justify-content:space-between;color:#e6f5ef;font-size:13px;margin-bottom:6px}
+  .sum-row span:last-child{color:#d4a017;font-weight:bold}
+  .sum-total{border-top:1px solid #d4a017;margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;align-items:center}
+  .sum-total span:first-child{color:#e6f5ef;font-weight:bold;font-size:15px}
+  .sum-total span:last-child{color:#d4a017;font-weight:bold;font-size:22px}
+  .btns{display:flex;gap:10px;margin-bottom:14px}
+  .btn-main{flex:1;padding:14px 0;background:linear-gradient(135deg,#25d366,#128c7e);color:white;border:none;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 4px 15px rgba(37,211,102,0.35)}
+  .btn-main:disabled{background:#ccc;box-shadow:none;cursor:not-allowed}
+  .btn-reset{padding:14px 20px;background:rgba(255,255,255,0.15);color:white;border:2px solid rgba(255,255,255,0.3);border-radius:12px;font-size:14px;font-weight:bold;cursor:pointer}
+  .msg-box{margin-bottom:14px;display:none}
+  .msg-box.show{display:block}
+  .msg-box p{color:#d4a017;font-weight:bold;font-size:13px;margin-bottom:6px}
+  .msg-box textarea{width:100%;background:#0a1f17;color:#e6f5ef;border:2px solid #d4a017;border-radius:10px;padding:12px;font-size:13px;line-height:1.7;font-family:Arial,sans-serif;resize:none;direction:rtl}
+  .footer{text-align:center;color:rgba(255,255,255,0.5);font-size:11px;padding-bottom:10px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="font-size:28px;margin-bottom:4px">🌙</div>
+  <h1>مخبز الحبيب النبي</h1>
+  <p>كحك وحلويات عيد الفطر المبارك</p>
+  <small>كل عام وأنتم بخير 🎉</small>
+</div>
+
+<div id="menu"></div>
+
+<div class="summary" id="summary">
+  <h3>🧾 ملخص الطلب</h3>
+  <div id="sum-items"></div>
+  <div class="sum-total">
+    <span>الإجمالي</span>
+    <span id="sum-total-val">0 جنيه</span>
+  </div>
+</div>
+
+<div class="btns">
+  <button class="btn-main" id="btn-show" disabled onclick="toggleMsg()">📋 إظهار رسالة الواتساب</button>
+  <button class="btn-reset" onclick="resetAll()">🗑️ مسح</button>
+</div>
+
+<div class="msg-box" id="msg-box">
+  <p>👇 اضغط على النص، اختاره كله، وانسخه للواتساب</p>
+  <textarea id="wa-text" rows="14" readonly onclick="this.select()"></textarea>
+</div>
+
+<div class="footer">
+  📍 أمام بنزينة توتال شبين - الإسماعيلية تان<br>
+  📞 01143785452 - 01095955478
+</div>
+
+<script>
+const MENU = [
+  { cat:"🍪 الكعك", items:[
+    {n:"كعك سمنة بلدي صافي (سادة)",p:300},
+    {n:"كعك سمنة بلدي عين جمل",p:300},
+    {n:"كعك سمنة بلدي لوز",p:300},
+    {n:"كعك سمنة بلدي بندق",p:300},
+    {n:"كعك سمنة بلدي عجمية",p:300},
+    {n:"كعك سمنة بلدي ملبن/عجوة",p:300},
+    {n:"كعك خليط سادة",p:220},
+    {n:"كعك خليط ملبن/عجوة",p:220},
+  ]},
+  { cat:"🍫 البسكوت", items:[
+    {n:"بسكويت شوكولاتة",p:220},
+    {n:"بسكويت برتقال",p:220},
+    {n:"بسكويت قرفة",p:220},
+    {n:"بسكويت نشادر",p:220},
+    {n:"بسكويت لوكس (برتقال/فانيليا)",p:240},
+  ]},
+  { cat:"🥐 المنين", items:[
+    {n:"منين سادة زبدة صفرا",p:200},
+    {n:"قرص زبدة صفرا سادة عجوة ملبن",p:200},
+    {n:"منين ملبن/عجوة سادة",p:120},
+    {n:"فايش صعيدي سمنة بلدي",p:200},
+    {n:"فايش صعيدي خليط",p:120},
+  ]},
+  { cat:"🍪 الكوكيز", items:[
+    {n:"كوكيز فانيليا/شوكولاتة",p:220},
+    {n:"برازق/معمولة بسمنة بلدي عجوة",p:200},
+  ]},
+  { cat:"✨ البتي فور والغريبة", items:[
+    {n:"زبدة صفرا صافي",p:260},
+    {n:"بيتي فور مكسرات",p:240},
+    {n:"بيتي فور",p:300},
+    {n:"سابلييه كاجو/عين جمل/لوز/بندق",p:260},
+    {n:"غريبة سادة",p:280},
+    {n:"غريبة مكسرات",p:280},
+  ]},
+  { cat:"🎁 العلب المشكلة", items:[
+    {n:"علبة الحبيب المشكلة",p:250},
+    {n:"العلبة الخشب",p:400},
+  ]},
+];
+
+const qty = {};
+
+function buildMenu(){
+  const el = document.getElementById('menu');
+  MENU.forEach(cat=>{
+    const block = document.createElement('div');
+    block.className = 'cat-block';
+    block.innerHTML = `<div class="cat-title">${cat.cat}</div>`;
+    cat.items.forEach(item=>{
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.id = 'row_'+item.n;
+      row.innerHTML = `
+        <div class="item-info">
+          <div class="item-name" id="nm_${item.n}">${item.n}</div>
+          <div class="item-price">${item.p.toLocaleString()} جنيه</div>
+        </div>
+        <div class="controls">
+          <button class="btn-qty btn-minus" onclick="change('${item.n}',${item.p},-1)">−</button>
+          <span class="qty-display" id="q_${item.n}">0</span>
+          <button class="btn-qty btn-plus" onclick="change('${item.n}',${item.p},1)">+</button>
+        </div>
+        <div class="item-subtotal" id="sub_${item.n}"></div>
+      `;
+      block.appendChild(row);
+    });
+    el.appendChild(block);
+  });
+}
+
+function change(name, price, delta){
+  qty[name] = Math.max(0, (qty[name]||0) + delta);
+  const q = qty[name];
+  document.getElementById('q_'+name).textContent = q;
+  document.getElementById('q_'+name).className = 'qty-display'+(q>0?' active':'');
+  document.getElementById('row_'+name).className = 'item-row'+(q>0?' active':'');
+  document.getElementById('nm_'+name).className = 'item-name'+(q>0?' bold':'');
+  document.getElementById('sub_'+name).textContent = q>0 ? '= '+(price*q).toLocaleString()+' ج' : '';
+  const minus = document.querySelector(`#row_${CSS.escape(name)} .btn-minus`);
+  if(minus) minus.className = 'btn-qty btn-minus'+(q>0?' active':'');
+  updateSummary();
+}
+
+function updateSummary(){
+  let total=0, rows='', count=0;
+  MENU.forEach(cat=>{
+    cat.items.forEach(item=>{
+      const q=qty[item.n]||0;
+      if(q>0){
+        count++;
+        total+=item.p*q;
+        rows+=`<div class="sum-row"><span>${item.n} × ${q}</span><span>${(item.p*q).toLocaleString()} ج</span></div>`;
+      }
+    });
+  });
+  document.getElementById('sum-items').innerHTML=rows;
+  document.getElementById('sum-total-val').textContent=total.toLocaleString()+' جنيه';
+  document.getElementById('summary').className='summary'+(count>0?' show':'');
+  const btn=document.getElementById('btn-show');
+  btn.disabled=count===0;
+  btn.style.background=count>0?'linear-gradient(135deg,#25d366,#128c7e)':'#ccc';
+  if(count===0){
+    document.getElementById('msg-box').className='msg-box';
+    btn.textContent='📋 إظهار رسالة الواتساب';
+  }
+}
+
+function buildMsg(){
+  let total=0, lines='';
+  MENU.forEach(cat=>{
+    cat.items.forEach(item=>{
+      const q=qty[item.n]||0;
+      if(q>0){
+        total+=item.p*q;
+        lines+=`• ${item.n} × ${q} = ${(item.p*q).toLocaleString()} جنيه\n`;
+      }
+    });
+  });
+  return `🌙 *مخبز الحبيب النبي*\n✨ *كحك وحلويات العيد*\n━━━━━━━━━━━━━━━\n${lines}━━━━━━━━━━━━━━━\n💰 *الإجمالي: ${total.toLocaleString()} جنيه*\n━━━━━━━━━━━━━━━\n📍 أمام بنزينة توتال شبين - الإسماعيلية تان\n📞 01143785452 - 01095955478\nكل عام وأنتم بخير 🌙`;
+}
+
+let msgVisible=false;
+function toggleMsg(){
+  msgVisible=!msgVisible;
+  const box=document.getElementById('msg-box');
+  box.className='msg-box'+(msgVisible?' show':'');
+  document.getElementById('btn-show').textContent=msgVisible?'✅ إخفاء الرسالة':'📋 إظهار رسالة الواتساب';
+  if(msgVisible){
+    document.getElementById('wa-text').value=buildMsg();
+    setTimeout(()=>document.getElementById('wa-text').select(),100);
+  }
+}
+
+function resetAll(){
+  MENU.forEach(cat=>cat.items.forEach(item=>{
+    qty[item.n]=0;
+    const q=document.getElementById('q_'+item.n);
+    if(q){q.textContent='0';q.className='qty-display';}
+    const row=document.getElementById('row_'+item.n);
+    if(row) row.className='item-row';
+    const nm=document.getElementById('nm_'+item.n);
+    if(nm) nm.className='item-name';
+    const sub=document.getElementById('sub_'+item.n);
+    if(sub) sub.textContent='';
+    const minus=document.querySelector(`#row_${CSS.escape(item.n)} .btn-minus`);
+    if(minus) minus.className='btn-qty btn-minus';
+  }));
+  msgVisible=false;
+  document.getElementById('msg-box').className='msg-box';
+  document.getElementById('btn-show').textContent='📋 إظهار رسالة الواتساب';
+  updateSummary();
+}
+
+buildMenu();
+</script>
+</body>
+</html>
